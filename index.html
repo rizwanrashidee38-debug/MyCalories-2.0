@@ -1,1 +1,402 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Nutrition Challenge</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --bg: #ecf0f1;
+            --card: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--primary);
+            margin: 0;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        header {
+            grid-column: 1 / -1;
+            text-align: center;
+            background: var(--primary);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        h1, h2, h3 { margin-top: 0; margin-bottom: 10px;}
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .food-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        .food-item {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .food-item:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+        .food-name {
+            display: block;
+            font-size: 1em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .food-qty {
+            font-size: 0.85em;
+            color: #555;
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+        .food-price {
+            font-weight: bold;
+            color: var(--secondary);
+            font-size: 1em;
+            display: block;
+        }
+        
+        /* Compact Stat Bars for the complex requirements */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .stat-bar {
+            padding: 6px 10px;
+            border-radius: 4px;
+            background: #eee;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 0.9em;
+            border: 1px solid transparent;
+        }
+        
+        /* Status Colors */
+        .status-ok { background: #d4edda; color: #155724; border-color: #c3e6cb; }
+        .status-fail { background: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+        .status-warn { background: #fff3cd; color: #856404; border-color: #ffeeba; }
+        .status-neutral { background: #e2e3e5; color: #383d41; }
+
+        .btn {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+            color: white;
+            font-size: 1em;
+        }
+        .btn-submit { background: var(--secondary); }
+        .btn-submit:hover { background: #219150; }
+        .btn-reset { background: var(--danger); }
+        .btn-reset:hover { background: #c0392b; }
+        
+        .tray-list {
+            list-style-type: none;
+            padding: 0;
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 5px;
+        }
+        .tray-list li {
+            padding: 5px 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+        }
+        #message {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Ultimate Nutrition Challenge</h1>
+        <p id="level-title">Level 1 of 100</p>
+    </header>
+
+    <div id="message"></div>
+
+    <div class="card">
+        <h2>Grocery Shop</h2>
+        <p style="font-size: 0.9em;">Click to add. Macros are hidden!</p>
+        <div class="food-grid" id="shop-container">
+            </div>
+    </div>
+
+    <div class="card">
+        <h2>Diet Goals</h2>
+        <div class="stats-grid">
+            <div class="stat-bar status-neutral">Budget: Max ₹<span id="target-budget">0</span></div>
+            <div class="stat-bar status-neutral">Calories: <span id="min-calories">0</span> - <span id="max-calories">0</span></div>
+            <div class="stat-bar status-neutral">Protein: Min <span id="target-protein">0</span>g</div>
+            <div class="stat-bar status-neutral">Carbs: Max <span id="target-carbs">0</span>g</div>
+            <div class="stat-bar status-neutral">Fat: Min <span id="target-fat">0</span>g</div>
+            <div class="stat-bar status-neutral">Fiber: Min <span id="target-fiber">0</span>g</div>
+            <div class="stat-bar status-neutral" style="grid-column: 1 / -1;">Vitamins Score: Min <span id="target-vitamins">0</span></div>
+        </div>
+
+        <h3 style="margin-top: 15px;">Your Tray</h3>
+        <div class="stats-grid">
+            <div class="stat-bar" id="bar-budget">₹ Left: <span id="curr-budget">0</span></div>
+            <div class="stat-bar" id="bar-cals">Cals: <span id="curr-cals">0</span></div>
+            <div class="stat-bar" id="bar-pro">Pro: <span id="curr-pro">0</span>g</div>
+            <div class="stat-bar" id="bar-carbs">Carbs: <span id="curr-carbs">0</span>g</div>
+            <div class="stat-bar" id="bar-fat">Fat: <span id="curr-fat">0</span>g</div>
+            <div class="stat-bar" id="bar-fiber">Fiber: <span id="curr-fiber">0</span>g</div>
+            <div class="stat-bar" id="bar-vits" style="grid-column: 1 / -1;">Vitamins: <span id="curr-vits">0</span></div>
+        </div>
+
+        <ul class="tray-list" id="tray-container"></ul>
+
+        <div style="display: flex; gap: 10px;">
+            <button class="btn btn-submit" onclick="checkWin()">Submit Plan</button>
+            <button class="btn btn-reset" onclick="resetTray()">Clear</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- EXPANDED FOOD DATABASE ---
+    const foodDatabase = [
+        { name: "Soya Chunks", qty: "50g", price: 20, protein: 26, carbs: 16, fat: 0.5, fiber: 6, vits: 5, calories: 170 },
+        { name: "Eggs", qty: "2 pcs", price: 14, protein: 12, carbs: 1, fat: 10, fiber: 0, vits: 15, calories: 140 },
+        { name: "Chicken", qty: "100g", price: 60, protein: 31, carbs: 0, fat: 3, fiber: 0, vits: 10, calories: 165 },
+        { name: "Milk", qty: "500ml", price: 30, protein: 16, carbs: 25, fat: 15, fiber: 0, vits: 20, calories: 300 },
+        { name: "Lentils/Dal", qty: "100g", price: 15, protein: 24, carbs: 60, fat: 1, fiber: 15, vits: 10, calories: 350 },
+        { name: "Peanut Butter", qty: "30g", price: 20, protein: 8, carbs: 6, fat: 16, fiber: 2, vits: 5, calories: 190 },
+        { name: "White Rice", qty: "100g", price: 10, protein: 3, carbs: 28, fat: 0, fiber: 1, vits: 0, calories: 130 },
+        { name: "Paneer", qty: "100g", price: 40, protein: 18, carbs: 3, fat: 20, fiber: 0, vits: 10, calories: 265 },
+        { name: "Spinach", qty: "100g", price: 15, protein: 3, carbs: 4, fat: 0, fiber: 2, vits: 50, calories: 25 },
+        { name: "Oats", qty: "50g", price: 10, protein: 7, carbs: 33, fat: 3, fiber: 5, vits: 5, calories: 190 },
+        { name: "Almonds", qty: "20g", price: 25, protein: 4, carbs: 4, fat: 10, fiber: 3, vits: 10, calories: 115 },
+        { name: "Apple", qty: "1 Medium", price: 20, protein: 0, carbs: 25, fat: 0, fiber: 4, vits: 15, calories: 95 }
+    ];
+
+    // --- PROCEDURAL 100 LEVEL GENERATOR ---
+    const tasks = [];
+    for (let i = 1; i <= 100; i++) {
+        // Difficulty scaling (0.0 to 1.0)
+        let diff = (i - 1) / 99; 
+        
+        // As levels go up, requirements get stricter but still mathematically possible
+        tasks.push({
+            level: i,
+            budget: Math.floor(250 - (diff * 50)),         // Starts at 250, drops to 200
+            targetProtein: Math.floor(35 + (diff * 45)),   // Starts 35g, scales to 80g
+            minCalories: Math.floor(350 + (diff * 150)),   // 350 to 500
+            maxCalories: Math.floor(800 - (diff * 100)),   // 800 to 700
+            maxCarbs: Math.floor(100 - (diff * 50)),       // 100g down to strictly 50g
+            minFat: Math.floor(15 + (diff * 20)),          // 15g to 35g
+            minFiber: Math.floor(5 + (diff * 15)),         // 5g to 20g
+            minVits: Math.floor(20 + (diff * 40))          // 20 score to 60 score
+        });
+    }
+
+    // --- GAME STATE ---
+    let currentLevel = 0; // Index 0 is Level 1
+    let tray = [];
+    let currentStats = { budget:0, cals:0, pro:0, carbs:0, fat:0, fiber:0, vits:0 };
+
+    // --- DOM ELEMENTS ---
+    const elShop = document.getElementById('shop-container');
+    const elTray = document.getElementById('tray-container');
+    const elMessage = document.getElementById('message');
+
+    // --- INITIALIZE ---
+    function initGame() {
+        renderShop();
+        loadTask(currentLevel);
+    }
+
+    function renderShop() {
+        elShop.innerHTML = '';
+        foodDatabase.forEach((food, index) => {
+            const div = document.createElement('div');
+            div.className = 'food-item';
+            div.innerHTML = `
+                <span class="food-name">${food.name}</span>
+                <span class="food-qty">${food.qty}</span>
+                <span class="food-price">₹${food.price}</span>
+            `;
+            div.onclick = () => buyFood(index);
+            elShop.appendChild(div);
+        });
+    }
+
+    function loadTask(index) {
+        if (index >= tasks.length) {
+            showMessage("🏆 INCREDIBLE! You beat all 100 levels!", "status-ok");
+            return;
+        }
+
+        const task = tasks[index];
+        document.getElementById('level-title').innerText = `Level ${task.level} of 100`;
+        
+        // Set Goal Text
+        document.getElementById('target-budget').innerText = task.budget;
+        document.getElementById('min-calories').innerText = task.minCalories;
+        document.getElementById('max-calories').innerText = task.maxCalories;
+        document.getElementById('target-protein').innerText = task.targetProtein;
+        document.getElementById('target-carbs').innerText = task.maxCarbs;
+        document.getElementById('target-fat').innerText = task.minFat;
+        document.getElementById('target-fiber').innerText = task.minFiber;
+        document.getElementById('target-vitamins').innerText = task.minVits;
+        
+        resetTray();
+    }
+
+    function buyFood(foodIndex) {
+        tray.push(foodDatabase[foodIndex]);
+        updateStats();
+        renderTray();
+    }
+
+    function resetTray() {
+        tray = [];
+        updateStats();
+        renderTray();
+        elMessage.style.display = 'none';
+    }
+
+    function updateStats() {
+        const task = tasks[currentLevel];
+        
+        // Reset Counters
+        let spent = 0;
+        currentStats = { cals:0, pro:0, carbs:0, fat:0, fiber:0, vits:0 };
+
+        // Sum up Tray
+        tray.forEach(item => {
+            spent += item.price;
+            currentStats.cals += item.calories;
+            currentStats.pro += item.protein;
+            currentStats.carbs += item.carbs;
+            currentStats.fat += item.fat;
+            currentStats.fiber += item.fiber;
+            currentStats.vits += item.vits;
+        });
+
+        currentStats.budget = task.budget - spent;
+
+        // Update UI Numbers
+        document.getElementById('curr-budget').innerText = currentStats.budget;
+        document.getElementById('curr-cals').innerText = currentStats.cals;
+        document.getElementById('curr-pro').innerText = currentStats.pro.toFixed(1);
+        document.getElementById('curr-carbs').innerText = currentStats.carbs.toFixed(1);
+        document.getElementById('curr-fat').innerText = currentStats.fat.toFixed(1);
+        document.getElementById('curr-fiber').innerText = currentStats.fiber.toFixed(1);
+        document.getElementById('curr-vits').innerText = currentStats.vits;
+
+        // Visual Validation (Colors)
+        setBarColor('bar-budget', currentStats.budget >= 0 ? 'status-ok' : 'status-fail');
+        
+        if (currentStats.cals === 0) {
+             setBarColor('bar-cals', 'status-neutral');
+        } else if (currentStats.cals >= task.minCalories && currentStats.cals <= task.maxCalories) {
+             setBarColor('bar-cals', 'status-ok');
+        } else {
+             setBarColor('bar-cals', 'status-fail');
+        }
+
+        setBarColor('bar-pro', currentStats.pro >= task.targetProtein ? 'status-ok' : (currentStats.pro > 0 ? 'status-warn' : 'status-neutral'));
+        setBarColor('bar-carbs', currentStats.carbs <= task.maxCarbs ? 'status-ok' : 'status-fail');
+        setBarColor('bar-fat', currentStats.fat >= task.minFat ? 'status-ok' : (currentStats.fat > 0 ? 'status-warn' : 'status-neutral'));
+        setBarColor('bar-fiber', currentStats.fiber >= task.minFiber ? 'status-ok' : (currentStats.fiber > 0 ? 'status-warn' : 'status-neutral'));
+        setBarColor('bar-vits', currentStats.vits >= task.minVits ? 'status-ok' : (currentStats.vits > 0 ? 'status-warn' : 'status-neutral'));
+    }
+
+    function setBarColor(elementId, statusClass) {
+        const el = document.getElementById(elementId);
+        el.className = 'stat-bar ' + statusClass;
+    }
+
+    function renderTray() {
+        elTray.innerHTML = '';
+        tray.forEach((item, index) => {
+            const li = document.createElement('li');
+            li.innerHTML = `<span>${item.name} <span style="font-size:0.8em;color:#777">(${item.qty})</span></span> <span>₹${item.price}</span>`;
+            elTray.appendChild(li);
+        });
+    }
+
+    function checkWin() {
+        const task = tasks[currentLevel];
+        let errors = [];
+
+        if (currentStats.budget < 0) errors.push("Over Budget!");
+        if (currentStats.cals < task.minCalories) errors.push(`Need ${task.minCalories - currentStats.cals} more calories.`);
+        if (currentStats.cals > task.maxCalories) errors.push(`Too many calories! Cut ${currentStats.cals - task.maxCalories}.`);
+        if (currentStats.pro < task.targetProtein) errors.push(`More Protein needed.`);
+        if (currentStats.carbs > task.maxCarbs) errors.push(`Too many Carbs! Limit is ${task.maxCarbs}g.`);
+        if (currentStats.fat < task.minFat) errors.push(`More Healthy Fats needed.`);
+        if (currentStats.fiber < task.minFiber) errors.push(`More Fiber needed.`);
+        if (currentStats.vits < task.minVits) errors.push(`More Vitamins needed (Try Spinach/Fruit).`);
+
+        if (errors.length > 0) {
+            showMessage("❌ " + errors, "status-fail"); // Show the first error to guide them
+        } else {
+            showMessage("✅ Perfect! You balanced all 7 constraints! Moving to next level...", "status-ok");
+            setTimeout(() => {
+                currentLevel++;
+                loadTask(currentLevel);
+            }, 2500);
+        }
+    }
+
+    function showMessage(text, type) {
+        elMessage.innerText = text;
+        elMessage.className = type;
+        elMessage.style.display = 'block';
+    }
+
+    // Start Game
+    initGame();
+</script>
+
+</body>
+</html>
